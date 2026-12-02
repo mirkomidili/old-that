@@ -1,0 +1,2436 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset=utf8>
+  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <style>
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #000
+    }
+
+    img {
+      max-width: 100%
+    }
+
+    [hidden]:not([hidden=until-found i]) {
+      display: none !important
+    }
+  </style>
+</head>
+
+<body>
+  <title>END//THAT</title>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
+  <style>
+    /* Layout concept: archivio brutalista scuro. Barra di navigazione in basso su telefono, colonna a sinistra su desktop. Opere raggruppate per categoria (navigazione) e per anno (sezioni a fisarmonica). */
+    :root {
+      --bg: #101411;
+      --s-lowest: #0b0f0c;
+      --s-low: #181d19;
+      --s: #1c211d;
+      --s-high: #272b27;
+      --s-highest: #323632;
+      --fg: #e0e3de;
+      --fg2: #d8c3b3;
+      --dim: #a08d7f;
+      --line: #524438;
+      --amber: #ffb878;
+      --amber-c: #d68c45;
+      --on-amber: #4c2700;
+      --sage: #92d5a8;
+      --forest: #0b5432;
+      --peach: #ffc9b9;
+      --green: #4c956c;
+      --err: #ffb4ab;
+      --display: 'Space Grotesk', system-ui, sans-serif;
+      --body: 'Inter', system-ui, sans-serif;
+      --mono: 'Space Mono', ui-monospace, Menlo, monospace;
+      --nav-h: 64px;
+      --rail: 208px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      background: var(--bg)
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/20px var(--body);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      z-index: 60;
+      background: var(--bg)
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: .06;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 0
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border-radius: 0
+    }
+
+    svg.i {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      flex: none;
+      display: block
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px
+    }
+
+    .mono,
+    .lbl {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums
+    }
+
+    .lbl {
+      font-size: 10px;
+      line-height: 14px;
+      letter-spacing: .08em;
+      color: var(--dim)
+    }
+
+    .sq {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--amber);
+      flex: none
+    }
+
+    .pulse {
+      animation: pulse 1.6s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: .25
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .pulse {
+        animation: none
+      }
+
+      * {
+        transition: none !important
+      }
+    }
+
+    /* shell */
+    .wrap {
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px))
+    }
+
+    header.top {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 1px 8px rgba(0, 0, 0, .4)
+    }
+
+    header.top .wrap {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column
+    }
+
+    .logo b {
+      font: 700 18px/24px var(--display);
+      letter-spacing: .05em;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .logo b em {
+      font-style: normal;
+      color: var(--amber)
+    }
+
+    .logo .lbl {
+      letter-spacing: .14em
+    }
+
+    .hdr-r {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .sync {
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--sage);
+      border: 1px solid var(--forest);
+      padding: 3px 6px;
+      white-space: nowrap
+    }
+
+    .sync.local {
+      color: var(--peach);
+      border-color: var(--line)
+    }
+
+    .btn-add {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--amber-c);
+      color: #512a00;
+      font-size: 22px
+    }
+
+    .btn-add:hover {
+      background: var(--amber)
+    }
+
+    main {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
+      position: relative;
+      z-index: 2;
+      max-width: 1180px
+    }
+
+    nav.bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      display: flex;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px));
+      background: color-mix(in srgb, var(--s-lowest) 92%, transparent);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, .6)
+    }
+
+    nav.bar a {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--fg2);
+      text-decoration: none;
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase
+    }
+
+    nav.bar a svg {
+      font-size: 22px
+    }
+
+    nav.bar a:hover {
+      color: var(--fg)
+    }
+
+    nav.bar a[aria-current="page"] {
+      color: var(--amber);
+      background: var(--s-high)
+    }
+
+    .rail-brand {
+      display: none
+    }
+
+    @media (min-width:900px) {
+      nav.bar {
+        top: 0;
+        bottom: auto;
+        right: auto;
+        width: var(--rail);
+        height: 100%;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 2px;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 12px max(0px, env(safe-area-inset-left, 0px));
+        box-shadow: none;
+        border-right: 1px solid var(--s-high)
+      }
+
+      nav.bar a {
+        flex: none;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 14px 20px;
+        font-size: 12px;
+        border-left: 3px solid transparent
+      }
+
+      nav.bar a[aria-current="page"] {
+        border-left-color: var(--amber)
+      }
+
+      .rail-brand {
+        display: block;
+        padding: 8px 20px 20px
+      }
+
+      header.top .logo {
+        display: none
+      }
+
+      header.top,
+      main {
+        margin-left: var(--rail)
+      }
+
+      header.top .wrap {
+        justify-content: flex-end
+      }
+
+      main {
+        padding-bottom: 48px
+      }
+
+      .wrap {
+        padding-left: 32px;
+        padding-right: 32px
+      }
+    }
+
+    /* panels */
+    .panel {
+      background: var(--s-low);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    section.blk {
+      padding-block: 12px
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .between {
+      justify-content: space-between
+    }
+
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--amber)
+    }
+
+    .stats3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px
+    }
+
+    .stats2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .stat {
+      background: var(--s);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0
+    }
+
+    .stat .v {
+      font: 700 24px/26px var(--display);
+      letter-spacing: -.01em;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0
+    }
+
+    .stat .v small {
+      font: 400 10px/14px var(--mono);
+      color: var(--dim);
+      letter-spacing: .08em
+    }
+
+    .stat .v.t {
+      font-size: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block
+    }
+
+    .stat .v.am {
+      color: var(--amber)
+    }
+
+    .stat .sub {
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--sage)
+    }
+
+    .stat .sub.d {
+      color: var(--fg2)
+    }
+
+    .spark {
+      height: 22px;
+      color: var(--sage)
+    }
+
+    .bar2 {
+      height: 6px;
+      background: var(--s-highest);
+      display: flex;
+      overflow: hidden
+    }
+
+    .bar2 i {
+      display: block;
+      height: 100%
+    }
+
+    .goalbtn {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%
+    }
+
+    .goalbtn .row {
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--fg2)
+    }
+
+    .goalbtn .row b {
+      color: var(--fg);
+      font-weight: 400
+    }
+
+    .dist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px
+    }
+
+    .dist button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--fg2)
+    }
+
+    .dist button:hover {
+      color: var(--fg)
+    }
+
+    .dist i {
+      width: 8px;
+      height: 8px;
+      display: block
+    }
+
+    .head-cat {
+      background: var(--s-low);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .head-cat h1 {
+      font: 700 22px/28px var(--display);
+      letter-spacing: -.01em;
+      margin: 0;
+      text-transform: uppercase
+    }
+
+    .head-cat h1 em {
+      font-style: normal;
+      color: var(--amber)
+    }
+
+    .chip-tot {
+      background: var(--s-high);
+      padding: 1px 8px;
+      color: var(--amber);
+      font: 400 10px/18px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font: 700 12px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase
+    }
+
+    .btn.pri {
+      background: var(--amber-c);
+      color: #512a00
+    }
+
+    .btn.pri:hover {
+      background: var(--amber);
+      box-shadow: 3px 3px 0 var(--forest)
+    }
+
+    .btn.sec {
+      border: 1px solid var(--green);
+      color: var(--fg)
+    }
+
+    .btn.sec:hover {
+      border-color: var(--amber);
+      color: var(--amber)
+    }
+
+    .btn.ghost {
+      color: var(--fg2)
+    }
+
+    .btn.danger {
+      color: var(--err);
+      border: 1px solid color-mix(in srgb, var(--err) 40%, transparent)
+    }
+
+    .btn.danger.arm {
+      background: var(--err);
+      color: #690005
+    }
+
+    .btn svg {
+      font-size: 16px
+    }
+
+    .gen {
+      background: var(--s-low);
+      margin-top: 12px
+    }
+
+    .gen summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .gen summary::-webkit-details-marker {
+      display: none
+    }
+
+    .gen summary:hover {
+      background: var(--s)
+    }
+
+    .gen summary h2 {
+      font: 600 14px/20px var(--display);
+      text-transform: uppercase;
+      margin: 0;
+      letter-spacing: .02em
+    }
+
+    .gen[open] .chev {
+      transform: rotate(180deg)
+    }
+
+    .gen .chev {
+      font-size: 20px;
+      transition: transform .2s
+    }
+
+    .grow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 5px 10px;
+      padding: 9px 12px;
+      border-top: 1px solid var(--s-high);
+      align-items: baseline
+    }
+
+    .grow .n {
+      font: 400 12px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .grow .n small {
+      color: var(--dim);
+      font-size: 10px;
+      margin-left: 6px
+    }
+
+    .grow .a {
+      font: 700 14px/16px var(--mono);
+      color: var(--amber);
+      font-variant-numeric: tabular-nums
+    }
+
+    .grow .bar2 {
+      grid-column: 1/-1;
+      height: 5px
+    }
+
+    .cavg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .cavg div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font: 400 11px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase
+    }
+
+    .cavg span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--fg2)
+    }
+
+    .cavg i {
+      width: 8px;
+      height: 8px;
+      display: block;
+      flex: none
+    }
+
+    .cavg b {
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .local-warn {
+      border: 1px solid var(--peach);
+      color: var(--peach);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font: 400 11px/16px var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase
+    }
+
+    /* controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-block: 8px
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      background: var(--s-low)
+    }
+
+    .search:focus-within {
+      background: var(--s-high)
+    }
+
+    .search svg {
+      font-size: 18px;
+      margin: 0 9px;
+      color: var(--fg2)
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      padding: 10px 8px 10px 0;
+      font: 400 12px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--fg)
+    }
+
+    .search input::placeholder {
+      color: var(--dim);
+      opacity: .8
+    }
+
+    .search input:focus {
+      outline: none
+    }
+
+    .pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-block: 1px
+    }
+
+    .pills::-webkit-scrollbar {
+      display: none
+    }
+
+    .pills .lbl {
+      flex: none;
+      padding-right: 2px
+    }
+
+    .pill {
+      flex: none;
+      padding: 5px 11px;
+      background: var(--s-high);
+      color: var(--fg2);
+      font: 400 12px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap
+    }
+
+    .pill:hover {
+      color: var(--fg)
+    }
+
+    .pill[aria-pressed="true"] {
+      background: var(--amber);
+      color: var(--on-amber);
+      font-weight: 700
+    }
+
+    .pill.sm {
+      font-size: 10px;
+      line-height: 14px;
+      padding: 4px 9px;
+      background: var(--s)
+    }
+
+    .pill.sm[aria-pressed="true"] {
+      background: var(--s-highest);
+      color: var(--sage);
+      font-weight: 400;
+      box-shadow: inset 0 -2px 0 var(--sage)
+    }
+
+    .pill.sort {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      background: var(--s-highest);
+      color: var(--fg)
+    }
+
+    .pill.sort svg {
+      color: var(--amber)
+    }
+
+    /* year groups */
+    .ygrp {
+      margin-top: 12px
+    }
+
+    .ygrp summary {
+      list-style: none;
+      cursor: pointer;
+      background: var(--s-low);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .ygrp summary::-webkit-details-marker {
+      display: none
+    }
+
+    .ygrp summary:hover {
+      background: var(--s)
+    }
+
+    .ygrp h2 {
+      font: 600 18px/24px var(--display);
+      text-transform: uppercase;
+      margin: 0;
+      letter-spacing: -.005em;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ygrp h2 svg {
+      font-size: 18px;
+      color: var(--dim)
+    }
+
+    .ygrp[data-cur] h2 svg {
+      color: var(--amber)
+    }
+
+    .ygrp .meta-r {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--fg2);
+      text-align: right
+    }
+
+    .ygrp .meta-r .av {
+      color: var(--amber);
+      font-weight: 700
+    }
+
+    .ygrp .chev {
+      font-size: 20px;
+      transition: transform .2s
+    }
+
+    .ygrp[open] .chev {
+      transform: rotate(180deg)
+    }
+
+    .items {
+      display: grid;
+      gap: 8px;
+      padding-top: 8px
+    }
+
+    .items.list {
+      grid-template-columns: 1fr
+    }
+
+    .items.grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))
+    }
+
+    @media (min-width:900px) {
+      .items.list {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .items.grid {
+        grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))
+      }
+    }
+
+    /* cards */
+    .card {
+      background: var(--s-low);
+      cursor: pointer;
+      text-align: left;
+      min-width: 0;
+      position: relative
+    }
+
+    .card:hover {
+      background: var(--s)
+    }
+
+    .card:focus-visible {
+      outline-offset: -2px
+    }
+
+    .card.list {
+      display: flex;
+      gap: 12px;
+      padding: 10px
+    }
+
+    .card.list:hover {
+      box-shadow: inset 3px 0 0 var(--amber)
+    }
+
+    .poster {
+      position: relative;
+      background: var(--s-highest);
+      overflow: hidden;
+      flex: none
+    }
+
+    .card.list .poster {
+      width: 80px;
+      height: 112px
+    }
+
+    .poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      padding: 2px 5px;
+      font: 700 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase
+    }
+
+    .ph {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--c);
+      background: repeating-linear-gradient(135deg, var(--s-highest) 0 6px, var(--s-high) 6px 12px)
+    }
+
+    .ph svg {
+      font-size: 26px;
+      opacity: .9
+    }
+
+    .ph b {
+      font: 700 18px/20px var(--display);
+      letter-spacing: .04em;
+      color: var(--fg)
+    }
+
+    .cbody {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .ctop {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px
+    }
+
+    .ctop h3 {
+      font: 600 18px/22px var(--display);
+      text-transform: uppercase;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere
+    }
+
+    .score {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      background: var(--amber-c);
+      color: #512a00;
+      font: 700 10px/14px var(--mono);
+      flex: none
+    }
+
+    .score svg {
+      font-size: 12px
+    }
+
+    .score.max {
+      background: var(--amber)
+    }
+
+    .csub {
+      margin: 4px 0 0;
+      color: var(--fg2);
+      font-size: 12px;
+      line-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .cmeta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px
+    }
+
+    .cmeta .done {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--sage)
+    }
+
+    .cmeta .done svg {
+      font-size: 13px
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      height: 6px;
+      background: var(--s-highest)
+    }
+
+    .seg i {
+      background: transparent
+    }
+
+    .seg i.f {
+      background: var(--amber)
+    }
+
+    .seg i.h {
+      background: color-mix(in srgb, var(--amber-c) 55%, transparent)
+    }
+
+    .card.grid .poster {
+      aspect-ratio: 3/4;
+      width: 100%
+    }
+
+    .card.grid .poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--s-low), transparent 45%);
+      pointer-events: none
+    }
+
+    .card.grid:hover .poster::after {
+      background: linear-gradient(to top, var(--s), transparent 45%)
+    }
+
+    .card.grid .tag {
+      left: auto;
+      right: 4px;
+      color: var(--on-amber);
+      background: var(--amber);
+      z-index: 2
+    }
+
+    .card.grid .score {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: color-mix(in srgb, var(--s-lowest) 90%, transparent);
+      color: var(--amber);
+      z-index: 2
+    }
+
+    .gbody {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .gbody .k {
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--sage);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .gbody h3 {
+      font: 600 16px/20px var(--display);
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere
+    }
+
+    .gbody .f {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font: 400 10px/14px var(--mono);
+      color: var(--dim);
+      text-transform: uppercase
+    }
+
+    .gbody .f span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    /* empty */
+    .empty {
+      margin-top: 12px;
+      border: 1px dashed var(--line);
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px
+    }
+
+    .empty h2 {
+      font: 700 32px/36px var(--display);
+      letter-spacing: -.02em;
+      margin: 0;
+      text-transform: uppercase
+    }
+
+    .empty h2 em {
+      font-style: normal;
+      color: var(--amber)
+    }
+
+    .empty p {
+      margin: 0;
+      max-width: 46ch;
+      color: var(--fg2)
+    }
+
+    .cta-wrap {
+      position: sticky;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+      padding-top: 20px;
+      z-index: 20;
+      pointer-events: none
+    }
+
+    .cta {
+      pointer-events: auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px;
+      background: var(--amber-c);
+      color: #512a00;
+      font: 700 14px/20px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      box-shadow: 4px 4px 0 var(--forest)
+    }
+
+    .cta:hover {
+      background: var(--amber)
+    }
+
+    .cta svg {
+      font-size: 20px
+    }
+
+    @media (min-width:900px) {
+      .cta-wrap {
+        bottom: 16px
+      }
+
+      .cta {
+        width: auto;
+        margin-left: auto;
+        padding: 13px 22px
+      }
+    }
+
+    .foot {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 20px
+    }
+
+    /* modal */
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--s-lowest) 82%, transparent);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 max(0px, env(safe-area-inset-right, 0px)) 0 max(0px, env(safe-area-inset-left, 0px))
+    }
+
+    .sheet {
+      background: var(--s-high);
+      width: 100%;
+      max-width: 520px;
+      max-height: 94vh;
+      overflow-y: auto;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 2px solid var(--amber)
+    }
+
+    @media (min-width:640px) {
+      .ov {
+        align-items: center
+      }
+
+      .sheet {
+        border: 1px solid var(--line);
+        border-top: 2px solid var(--amber);
+        padding-bottom: 16px
+      }
+    }
+
+    .sheet-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .sheet-h h2 {
+      font: 700 18px/24px var(--display);
+      text-transform: uppercase;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ico {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      color: var(--fg2);
+      font-size: 20px
+    }
+
+    .ico:hover {
+      color: var(--fg)
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .fld {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0
+    }
+
+    .fld label,
+    .fld .lbl {
+      color: var(--dim)
+    }
+
+    .in {
+      background: var(--s-lowest);
+      border: 1px solid transparent;
+      padding: 9px 10px;
+      color: var(--fg);
+      width: 100%;
+      min-width: 0
+    }
+
+    .in:focus {
+      outline: none;
+      border-color: var(--amber)
+    }
+
+    .in::placeholder {
+      color: var(--dim);
+      opacity: .7
+    }
+
+    textarea.in {
+      resize: vertical;
+      min-height: 72px
+    }
+
+    input.in[type=number].sc {
+      font: 700 14px/20px var(--mono);
+      color: var(--amber)
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .catpick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px
+    }
+
+    .catpick button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 2px;
+      background: var(--s-lowest);
+      color: var(--fg2);
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase
+    }
+
+    .catpick button svg {
+      font-size: 20px
+    }
+
+    .catpick button[aria-checked="true"] {
+      background: var(--amber);
+      color: var(--on-amber);
+      font-weight: 700
+    }
+
+    .catpick button:disabled {
+      opacity: .6;
+      cursor: default
+    }
+
+    .coverrow {
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .coverrow .poster {
+      width: 60px;
+      height: 84px
+    }
+
+    .coverrow .col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start
+    }
+
+    .acts {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .acts .sp {
+      margin-right: auto
+    }
+
+    .err {
+      color: var(--err);
+      font: 400 11px/16px var(--mono);
+      text-transform: uppercase
+    }
+
+    .ro {
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--peach);
+      border: 1px solid var(--peach);
+      padding: 3px 6px;
+      align-self: flex-start
+    }
+
+    .note {
+      font: 400 10px/14px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--peach)
+    }
+
+    .vh {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0)
+    }
+
+    /* login screen */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px
+    }
+
+    .login-box {
+      background: var(--s-low);
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border-top: 2px solid var(--amber)
+    }
+
+    .login-box h1 {
+      font: 700 24px/28px var(--display);
+      text-transform: uppercase;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .login-box p {
+      color: var(--fg2);
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px
+    }
+
+    .login-box .fld {
+      gap: 6px
+    }
+
+    .login-box label {
+      color: var(--dim);
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase
+    }
+
+    .login-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 4px
+    }
+
+    .login-tabs button {
+      flex: 1;
+      padding: 9px;
+      background: var(--s);
+      color: var(--fg2);
+      font: 700 11px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-bottom: 2px solid transparent
+    }
+
+    .login-tabs button.active {
+      background: var(--s-high);
+      color: var(--amber);
+      border-bottom-color: var(--amber)
+    }
+
+    .login-err {
+      color: var(--err);
+      font: 400 11px/16px var(--mono);
+      text-transform: uppercase;
+      min-height: 16px
+    }
+
+    .g-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: var(--s);
+      color: var(--fg);
+      font: 700 12px/16px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border: 1px solid var(--s-highest);
+      width: 100%;
+      cursor: pointer
+    }
+
+    .g-btn:hover {
+      background: var(--s-high);
+      border-color: var(--amber)
+    }
+
+    .g-btn svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .sep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dim);
+      font: 400 10px/14px var(--mono);
+      letter-spacing: .08em
+    }
+
+    .sep::before,
+    .sep::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--s-highest)
+    }
+
+    /* splash */
+    .splash-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px
+    }
+
+    .splash-box b {
+      font: 700 32px/36px var(--display);
+      letter-spacing: .05em;
+      color: var(--fg)
+    }
+
+    .splash-dots {
+      display: flex;
+      gap: 8px
+    }
+
+    .splash-dots i {
+      width: 8px;
+      height: 8px;
+      background: var(--amber);
+      display: block;
+      animation: splash-pulse 1.2s ease-in-out infinite
+    }
+
+    .splash-dots i:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .splash-dots i:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    @keyframes splash-pulse {
+
+      0%,
+      100% {
+        opacity: .15;
+        transform: scale(.8)
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    /* login: schermata più curata */
+    .login-screen {
+      animation: fadein .3s ease
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 28px/32px var(--display);
+      letter-spacing: .05em;
+      color: var(--fg)
+    }
+
+    .login-logo em {
+      font-style: normal;
+      color: var(--amber)
+    }
+
+    .login-tagline {
+      font: 400 11px/16px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--dim)
+    }
+  </style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-add" viewBox="0 0 24 24">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <path
+          d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path
+          d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+      </symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24">
+        <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
+      </symbol>
+      <symbol id="i-rows" viewBox="0 0 24 24">
+        <path d="M3 3h18v8H3V3zm0 10h18v8H3v-8z" />
+      </symbol>
+      <symbol id="i-movie" viewBox="0 0 24 24">
+        <path
+          d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
+      </symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24">
+        <path
+          d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z" />
+      </symbol>
+      <symbol id="i-game" viewBox="0 0 24 24">
+        <path
+          d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path
+          d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z" />
+      </symbol>
+      <symbol id="i-all" viewBox="0 0 24 24">
+        <path d="M10 18h5v-6h-5v6zm-6 0h5V5H4v13zm12 0h5v-6h-5v6zM10 5v6h11V5h-11z" />
+      </symbol>
+      <symbol id="i-img" viewBox="0 0 24 24">
+        <path
+          d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+      </symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24">
+        <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+      </symbol>
+      <symbol id="i-verified" viewBox="0 0 24 24">
+        <path
+          d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path
+          d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+      </symbol>
+      <symbol id="i-google" viewBox="0 0 24 24">
+        <path
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+          fill="#4285F4" />
+        <path
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+          fill="#34A853" />
+        <path
+          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+          fill="#FBBC05" />
+        <path
+          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+          fill="#EA4335" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- SPLASH / LOADING SCREEN -->
+  <div id="splash-screen"
+    style="position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center">
+    <div class="splash-box">
+      <b>END<em style="color:var(--amber)">//</em>THAT</b>
+      <div class="splash-dots"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-screen" hidden>
+    <div class="login-box">
+      <div>
+        <div class="login-logo"><i class="sq pulse"></i>END<em>//</em>THAT</div>
+        <div class="login-tagline" style="margin-top:6px">Archivio personale · Accesso richiesto</div>
+      </div>
+      <div class="login-tabs">
+        <button id="tab-login" class="active" onclick="switchTab('login')">ACCEDI</button>
+        <button id="tab-register" onclick="switchTab('register')">REGISTRATI</button>
+      </div>
+      <div class="fld">
+        <label for="auth-email">EMAIL</label>
+        <input class="in" id="auth-email" type="email" placeholder="tu@email.com" autocomplete="email">
+      </div>
+      <div class="fld">
+        <label for="auth-pass">PASSWORD</label>
+        <input class="in" id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="login-err" id="auth-err"></div>
+      <button class="btn pri" id="auth-submit" style="width:100%;justify-content:center;padding:13px">ACCEDI</button>
+      <div class="sep">oppure</div>
+      <button class="g-btn" id="google-btn">
+        <svg viewBox="0 0 24 24">
+          <use href="#i-google" />
+        </svg>
+        Continua con Google
+      </button>
+    </div>
+  </div>
+
+  <nav class="bar" id="nav" aria-label="Categorie">
+    <div class="rail-brand logo"><b><i class="sq pulse"></i><span>END<em>//</em>THAT</span></b></div>
+    <a href="#tutti" data-v="tutti"><svg class="i">
+        <use href="#i-all" />
+      </svg><span>Tutti</span></a>
+    <a href="#film" data-v="film"><svg class="i">
+        <use href="#i-movie" />
+      </svg><span>Film</span></a>
+    <a href="#serie-tv" data-v="serie"><svg class="i">
+        <use href="#i-tv" />
+      </svg><span>Serie TV</span></a>
+    <a href="#giochi" data-v="gioco"><svg class="i">
+        <use href="#i-game" />
+      </svg><span>Giochi</span></a>
+    <a href="#libri" data-v="libro"><svg class="i">
+        <use href="#i-book" />
+      </svg><span>Libri</span></a>
+  </nav>
+
+  <header class="top">
+    <div class="wrap">
+      <div class="logo"><b><i class="sq pulse"></i><span>END<em>//</em>THAT</span></b></div>
+      <div class="hdr-r"><span class="sync local" id="sync">LOCALE</span><button class="btn-add" data-act="add"
+          aria-label="Registra un'opera completata"><svg class="i">
+            <use href="#i-add" />
+          </svg></button></div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div id="head"></div>
+    <div class="controls">
+      <label class="search"><svg class="i">
+          <use href="#i-search" />
+        </svg><span class="vh">Cerca</span><input id="q" type="search" autocomplete="off"
+          placeholder="Cerca per titolo, autore o genere..."></label>
+      <div id="chips"></div>
+    </div>
+    <div id="feed"></div>
+    <div class="cta-wrap"><button class="cta" data-act="add"><svg class="i">
+          <use href="#i-add" />
+        </svg>Aggiungi completato</button></div>
+    <div class="foot" id="foot"></div>
+  </main>
+  <div id="modal" hidden></div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ============================================================
+    // 🔧 CONFIGURAZIONE FIREBASE — inserisci i tuoi dati qui sotto
+    // (li trovi su console.firebase.google.com > Impostazioni progetto > App web)
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyArobqlDyS5Vi2LVHjV7jHKzGzqO_kEFq0",
+      authDomain: "endthat-1ee89.firebaseapp.com",
+      projectId: "endthat-1ee89",
+      storageBucket: "endthat-1ee89.firebasestorage.app",
+      messagingSenderId: "341774348824",
+      appId: "1:341774348824:web:30b4c0f123d6d49195c96d"
+    };
+    // ============================================================
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Esponi globalmente per lo script principale
+    window._fbAuth = auth;
+    window._fbDb = db;
+    window._fbGoogleProvider = googleProvider;
+    window._fbFns = {
+      signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signInWithPopup, signOut, onAuthStateChanged,
+      collection, doc, setDoc, deleteDoc, onSnapshot, getDoc
+    };
+
+    // Avvia l'app dopo che Firebase è pronto
+    window._fbReady = true;
+    if (window._onFbReady) window._onFbReady();
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (s, r) { return (r || document).querySelector(s) };
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
+      var MONTHS = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+      var NOW = new Date(), THIS_YEAR = NOW.getFullYear();
+      var today = function () { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
+      var num = function (v) { var n = parseFloat(v); return isFinite(n) ? n : 0 };
+      var svg = function (id) { return '<svg class="i"><use href="#' + id + '"/></svg>' };
+
+      var CATS = {
+        film: {
+          key: 'film', slug: 'film', label: 'FILM', icon: 'i-movie', color: '#ffb878', sub: 'CINEMA & MOTION PICTURES', btn: '+ LOG FILM', byL: 'REGIA', byPh: 'es. Denis Villeneuve',
+          genres: ['Fantascienza', 'Thriller', 'Horror', 'Drammatico', 'Commedia', 'Animazione', 'Noir', 'Documentario', 'Azione'],
+          meta: [{ k: 'durata', l: 'DURATA (MIN)', t: 'number', ph: '166' }, { k: 'modo', l: 'VISIONE', t: 'select', o: ['Home', 'Sala'] }],
+          unit: function (m) { return m.durata ? m.durata + ' MIN' : '' }, extra: function (m) { return m.modo || '' },
+          total: function (es) { return { v: Math.round(es.reduce(function (a, e) { return a + num(e.meta.durata) }, 0) / 60), s: 'H', l: 'ORE VISTE' } }, top: 'TOP REGISTA'
+        },
+        serie: {
+          key: 'serie', slug: 'serie-tv', label: 'SERIE TV', icon: 'i-tv', color: '#92d5a8', sub: 'BROADCAST & STREAMING CYCLES', btn: '+ AGGIUNGI', byL: 'PIATTAFORMA / CREATORE', byPh: 'es. Apple TV+',
+          genres: ['Drammatico', 'Fantascienza', 'Thriller', 'Commedia', 'Crime', 'Animazione', 'Miniserie', 'Documentario'],
+          meta: [{ k: 'stagione', l: 'STAGIONE', t: 'text', ph: 'S2' }, { k: 'episodi', l: 'EPISODI', t: 'number', ph: '10' }],
+          unit: function (m) { return m.episodi ? m.episodi + ' EP' : '' }, extra: function (m) { return m.stagione || '' },
+          total: function (es) { return { v: es.reduce(function (a, e) { return a + num(e.meta.episodi) }, 0), s: 'EP', l: 'EPISODI DIGERITI' } }, top: 'TOP PIATTAFORMA'
+        },
+        gioco: {
+          key: 'gioco', slug: 'giochi', label: 'GIOCHI', icon: 'i-game', color: '#ffc9b9', sub: 'HARDWARE & INTERACTIVE BINS ARCHIVE', btn: '+ LOG GIOCO', byL: 'SVILUPPATORE', byPh: 'es. FromSoftware',
+          genres: ['RPG', 'Action', 'Avventura', 'Strategico', 'Platform', 'Roguelike', 'Sparatutto', 'Survival'],
+          meta: [{ k: 'piattaforma', l: 'PIATTAFORMA', t: 'text', ph: 'PC / PS5' }, { k: 'ore', l: 'ORE GIOCATE', t: 'number', ph: '64' }, { k: 'perc', l: 'COMPLETAMENTO %', t: 'number', ph: '100' }],
+          unit: function (m) { return (m.ore ? m.ore + ' ORE' : '') + (m.perc ? (m.ore ? ' · ' : '') + m.perc + '%' : '') }, extra: function (m) { return m.piattaforma || '' },
+          total: function (es) { return { v: Math.round(es.reduce(function (a, e) { return a + num(e.meta.ore) }, 0)), s: 'ORE', l: 'TEMPO TOTALE' } }, top: 'TOP STUDIO'
+        },
+        libro: {
+          key: 'libro', slug: 'libri', label: 'LIBRI', icon: 'i-book', color: '#4c956c', sub: 'PRINT, GRAPHIC NOVELS & MANGA DATABASE', btn: '+ CATALOGA', byL: 'AUTORE', byPh: 'es. Kentaro Miura',
+          genres: ['Romanzo', 'Manga', 'Graphic novel', 'Saggio', 'Fantasy', 'Fantascienza', 'Giallo', 'Fumetto'],
+          meta: [{ k: 'pagine', l: 'PAGINE', t: 'number', ph: '320' }, { k: 'formato', l: 'FORMATO', t: 'select', o: ['Cartaceo', 'Kindle', 'Audiolibro'] }],
+          unit: function (m) { return m.pagine ? m.pagine + ' PAG' : '' }, extra: function (m) { return m.formato || '' },
+          total: function (es) { return { v: es.reduce(function (a, e) { return a + num(e.meta.pagine) }, 0).toLocaleString('it-IT'), s: 'PG', l: 'PAGINE TOTALI' } }, top: 'TOP AUTORE'
+        }
+      };
+      var ORDER = ['film', 'serie', 'gioco', 'libro'];
+      var SLUG = { tutti: 'tutti' }; ORDER.forEach(function (k) { SLUG[CATS[k].slug] = k });
+      var SORTS = [['date', 'DATA DESC'], ['rating', 'VOTO DESC'], ['title', 'TITOLO A-Z']];
+
+      var st = { entries: [], goal: 50, view: 'tutti', year: 'all', genre: 'all', q: '', sort: 'date', mode: 'list', openMap: {}, loaded: false, slow: false, canWrite: true, cloud: false, uid: null, err: '', msg: '' };
+      var draft = null, opener = null, armDelete = false;
+      var LS = { get: function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set: function (k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+      var unsubEntries = null, unsubGoal = null;
+
+      /* ---------- auth UI ---------- */
+      var authTab = 'login';
+      window.switchTab = function (tab) {
+        authTab = tab;
+        $('#tab-login').className = tab === 'login' ? 'active' : '';
+        $('#tab-register').className = tab === 'register' ? 'active' : '';
+        $('#auth-submit').textContent = tab === 'login' ? 'ACCEDI' : 'CREA ACCOUNT';
+        $('#auth-pass').autocomplete = tab === 'login' ? 'current-password' : 'new-password';
+        $('#auth-err').textContent = '';
+      };
+
+      function showLoginScreen(show) {
+        var ls = $('#login-screen');
+        ls.hidden = !show;
+        $('#main').hidden = show;
+        $('header.top').hidden = show;
+        $('#nav').hidden = show;
+        // Nascondi lo splash di caricamento quando mostriamo login o app
+        var sp = $('#splash-screen'); if (sp) sp.hidden = true;
+      }
+
+      function showSplash(show) {
+        var sp = $('#splash-screen'); if (sp) sp.hidden = !show;
+        if (show) {
+          $('#login-screen').hidden = true;
+          $('#main').hidden = true;
+          $('header.top').hidden = true;
+          $('#nav').hidden = true;
+        }
+      }
+
+      function setupAuthUI() {
+        var fns = window._fbFns, auth = window._fbAuth;
+
+        async function doAuth() {
+          var email = $('#auth-email').value.trim(), pass = $('#auth-pass').value;
+          if (!email || !pass) { $('#auth-err').textContent = 'EMAIL E PASSWORD RICHIESTE.'; return }
+          $('#auth-submit').disabled = true;
+          try {
+            if (authTab === 'login') await fns.signInWithEmailAndPassword(auth, email, pass);
+            else await fns.createUserWithEmailAndPassword(auth, email, pass);
+          } catch (e) {
+            var msgs = {
+              'auth/user-not-found': 'Utente non trovato.',
+              'auth/invalid-credential': 'Email o password errata.',
+              'auth/wrong-password': 'Password errata.',
+              'auth/email-already-in-use': 'Email già in uso.',
+              'auth/weak-password': 'Password troppo corta (min. 6 caratteri).',
+              'auth/invalid-email': 'Email non valida.',
+              'auth/too-many-requests': 'Troppi tentativi. Riprova tra qualche minuto.'
+            };
+            $('#auth-err').textContent = msgs[e.code] || ('ERRORE: ' + e.message);
+          } finally { $('#auth-submit').disabled = false }
+        }
+
+        $('#auth-submit').addEventListener('click', doAuth);
+        // Enter su email passa al campo password; Enter su password fa login
+        $('#auth-email').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('#auth-pass').focus() } });
+        $('#auth-pass').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doAuth() } });
+
+        $('#google-btn').addEventListener('click', async function () {
+          try { await fns.signInWithPopup(auth, window._fbGoogleProvider) }
+          catch (e) { $('#auth-err').textContent = 'Login Google non riuscito: ' + e.message }
+        });
+        // logout button nell'header
+        var logoutBtn = document.createElement('button');
+        logoutBtn.className = 'btn ghost'; logoutBtn.style.cssText = 'font-size:11px;padding:4px 8px;';
+        logoutBtn.innerHTML = svg('i-logout') + '<span style="display:none" id="user-label"></span>';
+        logoutBtn.title = 'Esci';
+        logoutBtn.addEventListener('click', function () {
+          if (unsubEntries) unsubEntries(); if (unsubGoal) unsubGoal();
+          fns.signOut(auth);
+          st.entries = []; st.loaded = false; st.cloud = false; st.uid = null;
+          showLoginScreen(true);
+        });
+        $('.hdr-r').insertBefore(logoutBtn, $('.btn-add'));
+        window._logoutBtn = logoutBtn;
+      }
+
+      /* ---------- derived data ---------- */
+      function yearOf(e) { return String(e.date || '').slice(0, 4) || 'nd' }
+      function yearsDesc(keys) { return keys.sort().reverse().sort(function (a, b) { return (a === 'nd') - (b === 'nd') }) }
+      function avg(es) { var r = es.map(function (e) { return e.rating }).filter(function (x) { return typeof x === 'number' }); return r.length ? r.reduce(function (a, b) { return a + b }, 0) / r.length : null }
+      function fmtR(r) { return r >= 10 ? '10' : r.toFixed(1) }
+      function fmtDate(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0] : '' }
+      function viewEntries() { return st.view === 'tutti' ? st.entries : st.entries.filter(function (e) { return e.cat === st.view }) }
+      function topBy(es) { var m = {}; es.forEach(function (e) { var k = (e.by || '').trim(); if (k) m[k] = (m[k] || 0) + 1 }); var best = null; Object.keys(m).forEach(function (k) { if (!best || m[k] > m[best]) best = k }); return best ? { n: best, c: m[best] } : null }
+      function sortFn() {
+        return st.sort === 'rating' ? function (a, b) { return (b.rating == null ? -1 : b.rating) - (a.rating == null ? -1 : a.rating) || String(b.date).localeCompare(a.date) }
+          : st.sort === 'title' ? function (a, b) { return a.title.localeCompare(b.title, 'it') }
+            : function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0) }
+      }
+      function filtered() {
+        var q = st.q.trim().toLowerCase();
+        return viewEntries().filter(function (e) {
+          if (st.year !== 'all' && yearOf(e) !== st.year) return false;
+          if (st.view !== 'tutti' && st.genre !== 'all' && (e.genre || '').toLowerCase() !== st.genre.toLowerCase()) return false;
+          if (q && [e.title, e.by, e.genre, e.notes].join(' ').toLowerCase().indexOf(q) < 0) return false;
+          return true
+        }).sort(sortFn());
+      }
+      function ratingBar(r) { var h = '<div class="seg" aria-hidden="true">'; for (var i = 0; i < 10; i++) { var c = r == null ? '' : (r >= i + 1 ? 'f' : (r > i ? 'h' : '')); h += '<i class="' + c + '"></i>' } return h + '</div>' }
+      function monthsCounts() { var out = []; for (var i = 11; i >= 0; i--) { var d = new Date(THIS_YEAR, NOW.getMonth() - i, 1); var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); out.push(st.entries.filter(function (e) { return String(e.date).slice(0, 7) === key }).length) } return out }
+
+      /* ---------- render: head ---------- */
+      function renderHead() {
+        var el = $('#head'), es = viewEntries(), a = avg(es);
+        if (st.view === 'tutti') {
+          var inYear = st.entries.filter(function (e) { return yearOf(e) == String(THIS_YEAR) }).length;
+          var cad = (inYear / (NOW.getMonth() + 1)).toFixed(1);
+          var pct = st.goal ? Math.round(inYear / st.goal * 100) : 0;
+          var tot = st.entries.length || 0;
+          var dist = ORDER.map(function (k) { var n = st.entries.filter(function (e) { return e.cat === k }).length; return { k: k, n: n } });
+          el.innerHTML = '<section class="panel" aria-label="Riepilogo archivio">' +
+            '<div class="row between"><span class="live"><i class="sq pulse"></i>SISTEMA // ATTIVO ' + THIS_YEAR + '</span><span class="lbl">CADENZA: +' + cad + '/MESE</span></div>' +
+            '<div class="stats2">' +
+            '<div class="stat"><span class="lbl">COMPLETATI</span><div class="v">' + tot + '<small style="color:var(--sage)">TOT</small></div></div>' +
+            '<div class="stat"><span class="lbl">MEDIA VOTI PER CATEGORIA</span><div class="cavg">' + ORDER.map(function (k) { var ca = avg(st.entries.filter(function (e) { return e.cat === k })); return '<div><span><i style="background:' + CATS[k].color + '"></i>' + CATS[k].label + '</span><b>' + (ca == null ? '--' : ca.toFixed(1)) + '</b></div>' }).join('') + '</div></div>' +
+            '</div>' +
+            '<button class="goalbtn" data-act="goal" aria-label="Modifica obiettivo annuale"><div class="row between"><span>GOAL ANNUALE ' + THIS_YEAR + '</span><b>' + inYear + ' / ' + st.goal + ' OP. (' + pct + '%)</b></div>' +
+            '<div class="bar2"><i style="width:' + Math.min(100, pct) + '%;background:var(--amber)"></i></div></button>' +
+            '<div><div class="bar2" style="margin-bottom:8px">' + (tot ? dist.map(function (d) { return '<i style="width:' + (d.n / tot * 100) + '%;background:' + CATS[d.k].color + '"></i>' }).join('') : '') + ' </div>' +
+            '<div class="dist">' + dist.map(function (d) { return '<button data-go="' + CATS[d.k].slug + '"><i style="background:' + CATS[d.k].color + '"></i>' + CATS[d.k].label + ' ' + d.n + '</button>' }).join('') + '</div></div>' +
+            '</section>';
+        } else {
+          var c = CATS[st.view], t = c.total(es), tp = topBy(es), sd = null;
+          var rs = es.map(function (e) { return e.rating }).filter(function (x) { return typeof x === 'number' });
+          if (rs.length > 1) { var m = a; sd = Math.sqrt(rs.reduce(function (s, x) { return s + (x - m) * (x - m) }, 0) / rs.length) }
+          var yn = es.filter(function (e) { return yearOf(e) == String(THIS_YEAR) }).length;
+          el.innerHTML = '<section class="head-cat">' +
+            '<div class="row between"><span class="live" style="color:var(--sage)"><i class="sq pulse" style="background:var(--sage)"></i>ARCHIVIO CLOUD</span></div>' +
+            '<div class="row between" style="align-items:flex-end;gap:12px"><div style="min-width:0"><h1>ARCHIVIO <em>//</em> ' + c.label + '</h1></div>' +
+            '<button class="btn pri" data-act="add" style="flex:none;padding:8px 10px;font-size:11px">' + esc(c.btn) + '</button></div></section>' +
+            '<section class="blk"><div class="row between" style="margin-bottom:8px"><span class="lbl">TELEMETRIA_CONSUMO</span><span class="lbl">' + THIS_YEAR + '</span></div>' +
+            '<div class="stats2">' +
+            '<div class="stat"><span class="lbl">ARCHIVIATI</span><div class="v">' + es.length + '</div><span class="sub">+' + yn + ' NEL ' + THIS_YEAR + '</span></div>' +
+            '<div class="stat"><span class="lbl">MEDIA VOTO</span><div class="v am">' + (a == null ? '--' : a.toFixed(1)) + '<small>/10</small></div><span class="sub d">' + (sd == null ? '—' : 'STD_DEV ±' + sd.toFixed(1)) + '</span></div>' +
+            '<div class="stat"><span class="lbl">' + t.l + '</span><div class="v">' + t.v + '<small>' + t.s + '</small></div></div>' +
+            '<div class="stat"><span class="lbl">' + c.top + '</span><div class="v t" title="' + esc(tp ? tp.n : '') + '">' + (tp ? esc(tp.n) : '--') + '</div><span class="sub" style="color:var(--peach)">' + (tp ? tp.c + (tp.c === 1 ? ' TITOLO' : ' TITOLI') : '') + ' </span></div>' +
+            '</div></section>';
+        }
+      }
+      function genreBlock(es) {
+        var g = {};
+        es.forEach(function (e) { var k = (e.genre || '').trim(); if (!k) return; var kk = k.toLowerCase(); var o = g[kk] = g[kk] || { n: k, c: 0, r: [] }; o.c++; if (typeof e.rating === 'number') o.r.push(e.rating) });
+        var rows = Object.keys(g).map(function (k) { var o = g[k]; o.a = o.r.length ? o.r.reduce(function (a, b) { return a + b }, 0) / o.r.length : null; return o });
+        if (!rows.length) return '';
+        rows.sort(function (a, b) { return (b.a == null ? -1 : b.a) - (a.a == null ? -1 : a.a) || b.c - a.c });
+        return '<details class="gen" open><summary><h2>MEDIA VOTI PER GENERE</h2><span class="meta-r lbl">' + rows.length + (rows.length === 1 ? ' GENERE' : ' GENERI') + svg('i-chev').replace('class="i"', 'class="i chev"') + '</span></summary>' +
+          rows.map(function (o) { return '<div class="grow"><span class="n">' + esc(o.n) + '<small>' + o.c + (o.c === 1 ? ' TITOLO' : ' TITOLI') + '</small></span><span class="a">' + (o.a == null ? '--' : o.a.toFixed(1)) + '</span><div class="bar2" aria-hidden="true"><i style="width:' + (o.a == null ? 0 : o.a * 10) + '%;background:var(--amber)"></i></div></div>' }).join('') + '</details>';
+      }
+
+      /* ---------- render: chips ---------- */
+      function renderChips() {
+        var es = viewEntries(), years = {};
+        es.forEach(function (e) { var y = yearOf(e); years[y] = (years[y] || 0) + 1 });
+        var ys = yearsDesc(Object.keys(years));
+        var h = '<div class="pills" role="group" aria-label="Anno"><span class="lbl">ANNO:</span><button class="pill" data-year="all" aria-pressed="' + (st.year === 'all') + '">TUTTI</button>' +
+          ys.map(function (y) { return '<button class="pill" data-year="' + y + '" aria-pressed="' + (st.year === y) + '">' + (y === 'nd' ? 'SENZA DATA' : y) + ' [' + years[y] + ']</button>' }).join('') + '</div>';
+        var sortLbl = SORTS.filter(function (s) { return s[0] === st.sort })[0][1];
+        h += '<div class="pills" style="margin-top:6px">';
+        if (st.view !== 'tutti') {
+          var g = {}; es.forEach(function (e) { if (e.genre) { var k = e.genre.trim(); var kk = k.toLowerCase(); g[kk] = g[kk] || { n: k, c: 0 }; g[kk].c++ } });
+          var gs = Object.keys(g).sort(function (a, b) { return g[b].c - g[a].c }).slice(0, 14);
+          h += '<span class="lbl">GENERE:</span><button class="pill sm" data-genre="all" aria-pressed="' + (st.genre === 'all') + '">TUTTI</button>' +
+            gs.map(function (k) { return '<button class="pill sm" data-genre="' + esc(g[k].n) + '" aria-pressed="' + (st.genre.toLowerCase() === k) + '">' + esc(g[k].n) + '</button>' }).join('');
+        }
+        if (st.view !== 'tutti') h += '</div><div class="pills" style="margin-top:6px">';
+        h += '<button class="pill sort" data-act="sort" aria-label="Cambia ordinamento">' + svg('i-swap') + '<span>' + sortLbl + '</span></button>' +
+          '<button class="pill sm" data-act="mode" aria-label="Cambia vista" style="background:var(--s-high);color:var(--amber)">' + svg(st.mode === 'list' ? 'i-grid' : 'i-rows') + '</button></div>';
+        $('#chips').innerHTML = h;
+      }
+
+      /* ---------- render: feed ---------- */
+      function cover(e) {
+        var c = CATS[e.cat] || CATS.film;
+        if (e.cover) return '<img src="' + esc(e.cover) + '" alt="">';
+        var w = (e.title || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0) }).join('').toUpperCase();
+        return '<div class="ph" style="--c:' + c.color + '">' + svg(c.icon) + '<b>' + esc(w) + '</b></div>';
+      }
+      function card(e) {
+        var c = CATS[e.cat] || CATS.film, m = e.meta || {}, sc = typeof e.rating === 'number' ? '<span class="score' + (e.rating >= 10 ? ' max' : '') + '">' + svg('i-star') + fmtR(e.rating) + '</span>' : '';
+        var extra = c.extra(m);
+        if (st.mode === 'grid') {
+          return '<div class="card grid" role="button" tabindex="0" data-edit="' + esc(e.id) + '" aria-label="' + esc(e.title) + '"><div class="poster">' + cover(e) + sc + (extra ? '<span class="tag">' + esc(extra) + '</span>' : '') + ' </div>' +
+            '<div class="gbody"><div><div class="k">' + esc((e.genre || c.label) + ' // ' + yearOf(e)) + '</div><h3>' + esc(e.title) + '</h3></div>' +
+            '<div class="f"><span>' + esc(e.by || '') + '</span><span>' + esc(c.unit(m)) + '</span></div></div></div>';
+        }
+        var sub = [e.by, e.genre, extra].filter(Boolean).join(' • ');
+        return '<div class="card list" role="button" tabindex="0" data-edit="' + esc(e.id) + '"><div class="poster">' + cover(e) + (st.view === 'tutti' ? '<span class="tag" style="color:' + c.color + '">' + c.label + '</span>' : '') + ' </div>' +
+          '<div class="cbody"><div><div class="ctop"><h3>' + esc(e.title) + '</h3>' + sc + '</div><p class="csub">' + esc(sub) + '</p></div>' +
+          '<div><div class="cmeta"><span class="done">' + svg('i-check') + 'FINITO' + (e.date ? ' ' + fmtDate(e.date) : '') + '</span><span>' + esc(c.unit(m)) + '</span></div>' + ratingBar(e.rating) + '</div></div></div>';
+      }
+      function renderFeed() {
+        var el = $('#feed');
+        if (!st.loaded) { el.innerHTML = '<div class="empty"><span class="lbl">' + (st.slow ? 'SINCRONIZZAZIONE LENTA // RIPROVO IN BACKGROUND' : 'SINCRONIZZAZIONE ARCHIVIO...') + '</span></div>'; return }
+        var all = viewEntries();
+        if (!all.length) {
+          var c = st.view === 'tutti' ? null : CATS[st.view];
+          el.innerHTML = '<div class="empty"><h2>ARCHIVIO <em>//</em> VUOTO</h2>' +
+            '<p>' + (c ? 'Nessuna opera in ' + c.label + ' per ora.' : 'Non hai ancora registrato nulla.') + ' Segna la prima opera completata: titolo, data di fine e voto bastano, il resto si aggiunge dopo.</p>' +
+            (st.canWrite ? '<button class="btn pri" data-act="add">' + svg('i-add') + 'Aggiungi completato</button>' : '<span class="ro">SOLA LETTURA</span>') + '</div>';
+          return;
+        }
+        var list = filtered();
+        if (!list.length) { el.innerHTML = '<div class="empty"><span class="lbl">NESSUN RISULTATO</span><h2>NIENTE <em>//</em> QUI</h2><p>Nessuna opera corrisponde ai filtri attivi. Cambia anno, genere o ricerca.</p></div>'; return }
+        var groups = {}; list.forEach(function (e) { var y = yearOf(e); (groups[y] = groups[y] || []).push(e) });
+        var ys = yearsDesc(Object.keys(groups)), newest = ys[0];
+        el.innerHTML = ys.map(function (y) {
+          var g = groups[y], a = avg(g), cur = y === String(THIS_YEAR);
+          var open = st.q.trim() ? true : (st.openMap[y] !== undefined ? st.openMap[y] : (y === newest || cur));
+          return '<details class="ygrp" data-y="' + y + '"' + (cur ? ' data-cur' : '') + (open ? ' open' : '') + '><summary><h2>' + svg(cur ? 'i-verified' : 'i-folder') + (y === 'nd' ? 'SENZA DATA' : y) + ' // ' + (y === 'nd' ? 'ARCHIVIO' : (cur ? 'ARCHIVIO CORRENTE' : 'ARCHIVIO PASSATO')) + '</h2>' +
+            '<span class="meta-r"><span>' + String(g.length).padStart(2, '0') + (g.length === 1 ? ' ENTRATA' : ' ENTRATE') + '</span>' + (a == null ? '' : '<span class="av">AVG ' + a.toFixed(1) + '</span>') + svg('i-chev').replace('class="i"', 'class="i chev"') + '</span></summary>' +
+            '<div class="items ' + st.mode + '">' + g.map(card).join('') + '</div></details>';
+        }).join('');
+      }
+      function renderFoot() {
+        var h = '';
+        if (st.entries.length) h += '<button class="btn sec" data-act="export-json">' + svg('i-down') + 'Esporta backup</button><button class="btn sec" data-act="export">' + svg('i-down') + 'Esporta CSV</button>';
+        if (st.canWrite) h += '<label class="btn sec" for="imp" style="cursor:pointer">' + svg('i-add') + 'Importa backup</label><input class="vh" id="imp" type="file" accept="application/json,.json">';
+        if (st.msg) h += '<span class="note" role="status" style="align-self:center">' + esc(st.msg) + '</span>';
+        $('#foot').innerHTML = h;
+        var cta = $('.cta-wrap'); cta.hidden = !st.canWrite;
+        $('.btn-add').hidden = !st.canWrite;
+      }
+      function renderNav() {
+        document.querySelectorAll('#nav a[data-v]').forEach(function (a) { if (a.dataset.v === st.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
+        var s = $('#sync'); s.textContent = st.cloud ? 'CLOUD SYNC' : 'LOCALE'; s.className = 'sync' + (st.cloud ? '' : ' local');
+        s.title = st.cloud ? 'Dati sincronizzati sul cloud' : 'Dati salvati solo in questo browser';
+      }
+      function render() { renderNav(); renderHead(); renderChips(); renderFeed(); renderFoot() }
+
+      /* ---------- persistence ---------- */
+      function normalize(id, d) { return { id: id, cat: CATS[d.cat] ? d.cat : 'film', title: String(d.title || ''), by: d.by || '', genre: d.genre || '', date: d.date || '', rating: typeof d.rating === 'number' ? d.rating : null, notes: d.notes || '', cover: d.cover || '', meta: d.meta && typeof d.meta === 'object' ? d.meta : {}, createdAt: d.createdAt || 0 } }
+      function localLoad() { try { var a = JSON.parse(LS.get('endthat.v1.entries') || '[]'); st.entries = a.map(function (x) { return normalize(x.id, x) }) } catch (e) { st.entries = [] } var g = parseInt(LS.get('endthat.v1.goal'), 10); if (g > 0) st.goal = g }
+      function localSave() { LS.set('endthat.v1.entries', JSON.stringify(st.entries)) }
+      function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }
+      function clean(e) { return { cat: e.cat, title: e.title, by: e.by || '', genre: e.genre || '', date: e.date, rating: typeof e.rating === 'number' ? e.rating : null, notes: e.notes || '', cover: e.cover || '', meta: e.meta || {}, createdAt: e.createdAt || Date.now() } }
+
+      function userEntriesRef() { return window._fbFns.collection(window._fbDb, 'users', st.uid, 'entries') }
+      function userSettingsDocRef() { return window._fbFns.doc(window._fbDb, 'users', st.uid, 'settings', 'goal') }
+
+      async function saveEntry(e) {
+        var id = e.id || newId(), data = clean(e);
+        if (st.cloud && st.uid) {
+          await window._fbFns.setDoc(window._fbFns.doc(window._fbDb, 'users', st.uid, 'entries', id), data);
+        } else {
+          var i = st.entries.findIndex(function (x) { return x.id === id }); var n = normalize(id, data);
+          if (i >= 0) st.entries[i] = n; else st.entries.push(n); localSave(); render();
+        }
+      }
+      async function deleteEntry(id) {
+        if (st.cloud && st.uid) {
+          await window._fbFns.deleteDoc(window._fbFns.doc(window._fbDb, 'users', st.uid, 'entries', id));
+        } else { st.entries = st.entries.filter(function (x) { return x.id !== id }); localSave(); render() }
+      }
+      async function saveGoal(v) {
+        st.goal = v;
+        if (st.cloud && st.uid) {
+          await window._fbFns.setDoc(userSettingsDocRef(), { value: v });
+        } else { LS.set('endthat.v1.goal', String(v)); render() }
+      }
+
+      function subscribeFirestore(uid) {
+        if (unsubEntries) unsubEntries();
+        if (unsubGoal) unsubGoal();
+        var fns = window._fbFns, db = window._fbDb;
+        unsubEntries = fns.onSnapshot(fns.collection(db, 'users', uid, 'entries'), function (snap) {
+          st.entries = snap.docs.map(function (d) { return normalize(d.id, d.data() || {}) });
+          st.loaded = true; st.slow = false; render();
+        }, function (err) { st.loaded = true; render() });
+        unsubGoal = fns.onSnapshot(fns.doc(db, 'users', uid, 'settings', 'goal'), function (s) {
+          if (s.exists()) { var v = parseInt((s.data() || {}).value, 10); if (v > 0) { st.goal = v; render() } }
+        }, function () { });
+      }
+
+      /* ---------- modal ---------- */
+      function lockBody(on) { document.body.style.overflow = on ? 'hidden' : '' }
+      function closeModal() { var m = $('#modal'); m.hidden = true; m.innerHTML = ''; lockBody(false); draft = null; armDelete = false; if (opener && document.contains(opener)) opener.focus(); opener = null }
+      function openModal(html, focusSel) {
+        opener = document.activeElement; var m = $('#modal'); m.innerHTML = '<div class="ov" data-ov>' + html + '</div>'; m.hidden = false; lockBody(true);
+        var f = focusSel && $(focusSel, m); if (f) f.focus();
+      }
+      function formHTML() {
+        var c = CATS[draft.cat], ro = !st.canWrite, m = draft.meta || {};
+        var meta = c.meta.map(function (f) {
+          var id = 'f-m-' + f.k, val = m[f.k] == null ? '' : m[f.k];
+          var ctl = f.t === 'select' ? '<select class="in" id="' + id + '" data-m="' + f.k + '"><option value="">—</option>' + f.o.map(function (o) { return '<option' + (val === o ? ' selected' : '') + '>' + o + '</option>' }).join('') + '</select>'
+            : '<input class="in" id="' + id + '" data-m="' + f.k + '" type="' + f.t + '"' + (f.t === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + ' value="' + esc(val) + '" placeholder="' + esc(f.ph || '') + '">';
+          return '<div class="fld"><label class="lbl" for="' + id + '">' + f.l + '</label>' + ctl + '</div>';
+        }).join('');
+        return '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+          '<div class="sheet-h"><h2 id="mt"><i class="sq"></i>' + (draft.id ? 'MODIFICA OPERA' : 'REGISTRA COMPLETATO') + '</h2><button class="ico" data-act="close" aria-label="Chiudi">' + svg('i-close') + '</button></div>' +
+          (ro ? '<span class="ro">SOLA LETTURA</span>' : '') +
+          '<form id="f" novalidate><fieldset' + (ro ? ' disabled' : '') + '> ' +
+          '<div class="fld"><span class="lbl" id="cp-l">CATEGORIA</span><div class="catpick" role="radiogroup" aria-labelledby="cp-l">' + ORDER.map(function (k) { return '<button type="button" role="radio" data-pick="' + k + '" aria-checked="' + (draft.cat === k) + '">' + svg(CATS[k].icon) + CATS[k].label + '</button>' }).join('') + '</div></div>' +
+          '<div class="fld"><label class="lbl" for="f-title">TITOLO OPERA</label><input class="in" id="f-title" data-f="title" required value="' + esc(draft.title) + '" placeholder="es. Dune: Parte Due" autocomplete="off"></div>' +
+          '<div class="g2"><div class="fld"><label class="lbl" for="f-by">' + c.byL + '</label><input class="in" id="f-by" data-f="by" value="' + esc(draft.by) + '" placeholder="' + esc(c.byPh) + '" autocomplete="off"></div>' +
+          '<div class="fld"><label class="lbl" for="f-genre">GENERE</label><input class="in" id="f-genre" data-f="genre" list="dl-genre" value="' + esc(draft.genre) + '" placeholder="es. ' + c.genres[0] + '" autocomplete="off"><datalist id="dl-genre">' + c.genres.map(function (g) { return '<option value="' + g + '">' }).join('') + '</datalist></div></div>' +
+          '<div class="g2"><div class="fld"><label class="lbl" for="f-date">FINITO IL (OPZIONALE)</label><input class="in" id="f-date" data-f="date" type="date" value="' + esc(draft.date) + '"></div>' +
+          '<div class="fld"><label class="lbl" for="f-rating">VOTO [0 - 10]</label><input class="in sc" id="f-rating" data-f="rating" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="' + (draft.rating == null ? '' : draft.rating) + '" placeholder="9.0"></div></div>' +
+          '<div id="rbar">' + ratingBar(draft.rating) + '</div>' +
+          '<div class="g2">' + meta + '</div>' +
+          '<div class="fld"><label class="lbl" for="f-notes">NOTE / RECENSIONE</label><textarea class="in" id="f-notes" data-f="notes" placeholder="Cosa ti è rimasto?">' + esc(draft.notes) + '</textarea></div>' +
+          '<div class="fld"><span class="lbl">COPERTINA</span><div class="coverrow"><div class="poster">' + cover(draft) + '</div><div class="col"><label class="btn sec" for="f-cover" style="cursor:pointer">' + svg('i-img') + (draft.cover ? 'Cambia' : 'Carica') + '</label><input class="vh" id="f-cover" type="file" accept="image/*">' +
+          (draft.cover ? '<button type="button" class="btn ghost" data-act="cover-clear" style="padding:4px 0">Rimuovi</button>' : '<span class="note" style="color:var(--dim)">Opzionale</span>') + '</div></div></div>' +
+          '</fieldset>' +
+          '<div class="err" id="ferr" role="alert">' + esc(st.err) + '</div>' +
+          '<div class="acts">' + (draft.id && st.canWrite ? '<button type="button" class="btn danger sp" data-act="delete">' + svg('i-trash') + (armDelete ? 'Conferma eliminazione' : 'Elimina') + '</button>' : '') +
+          '<button type="button" class="btn ghost" data-act="close">Annulla</button>' + (st.canWrite ? '<button type="submit" class="btn pri">' + (st.cloud ? 'Salva nel cloud' : 'Salva') + '</button>' : '') + ' </div></form></div>';
+      }
+      function openForm(id) {
+        st.err = ''; armDelete = false;
+        if (id) { var e = st.entries.filter(function (x) { return x.id === id })[0]; if (!e) return; draft = JSON.parse(JSON.stringify(e)) }
+        else draft = { cat: st.view === 'tutti' ? 'film' : st.view, title: '', by: '', genre: '', date: '', rating: null, notes: '', cover: '', meta: {} };
+        openModal(formHTML(), '#f-title');
+      }
+      function rerenderForm(focusId) { var m = $('#modal .ov'); if (!m) return; var sc = $('.sheet', m).scrollTop; m.innerHTML = formHTML(); $('.sheet', m).scrollTop = sc; if (focusId) { var f = $('#' + focusId, m); if (f) f.focus() } }
+      function readCover(file) { return new Promise(function (res, rej) { var img = new Image(), url = URL.createObjectURL(file); img.onload = function () { var s = Math.min(1, 480 / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .8)) }; img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')) }; img.src = url }) }
+      function openGoal() {
+        openModal('<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" style="max-width:380px"><div class="sheet-h"><h2 id="mt"><i class="sq"></i>GOAL ANNUALE ' + THIS_YEAR + '</h2><button class="ico" data-act="close" aria-label="Chiudi">' + svg('i-close') + '</button></div>' +
+          '<form id="gf"><fieldset' + (st.canWrite ? '' : ' disabled') + '><div class="fld"><label class="lbl" for="g-val">OPERE DA COMPLETARE NELL\'ANNO</label><input class="in sc" id="g-val" type="number" min="1" max="999" step="1" value="' + st.goal + '"></div></fieldset>' +
+          '<div class="acts" style="margin-top:14px"><button type="button" class="btn ghost" data-act="close">Annulla</button>' + (st.canWrite ? '<button class="btn pri" type="submit">Imposta</button>' : '') + ' </div></form></div>', '#g-val');
+      }
+
+      /* ---------- events ---------- */
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t.matches && t.matches('[data-ov]')) { closeModal(); return }
+        var b = t.closest && t.closest('[data-act],[data-year],[data-genre],[data-go],[data-edit],[data-pick]');
+        if (!b) return;
+        var act = b.dataset.act;
+        if (b.dataset.year) { st.year = b.dataset.year; renderChips(); renderFeed(); return }
+        if (b.dataset.genre) { st.genre = b.dataset.genre; renderChips(); renderFeed(); return }
+        if (b.dataset.go) { location.hash = b.dataset.go; return }
+        if (b.dataset.edit) { openForm(b.dataset.edit); return }
+        if (b.dataset.pick) { if (!draft || !st.canWrite) return; draft.cat = b.dataset.pick; rerenderForm(); return }
+        if (act === 'add') { if (st.canWrite) openForm(); return }
+        if (act === 'close') { closeModal(); return }
+        if (act === 'sort') { var i = SORTS.findIndex(function (s) { return s[0] === st.sort }); st.sort = SORTS[(i + 1) % SORTS.length][0]; renderChips(); renderFeed(); return }
+        if (act === 'mode') { st.mode = st.mode === 'list' ? 'grid' : 'list'; LS.set('endthat.v1.mode', st.mode); renderChips(); renderFeed(); return }
+        if (act === 'goal') { openGoal(); return }
+        if (act === 'cover-clear') { draft.cover = ''; rerenderForm(); return }
+        if (act === 'delete') {
+          if (!armDelete) { armDelete = true; rerenderForm(); return }
+          var id = draft.id; b.disabled = true;
+          deleteEntry(id).then(closeModal, function () { st.err = 'ELIMINAZIONE NON RIUSCITA. RIPROVA.'; armDelete = false; rerenderForm() }); return
+        }
+        if (act === 'export') { exportCsv(); return }
+        if (act === 'export-json') { exportJson(); return }
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !$('#modal').hidden) { closeModal(); return }
+        var t = ev.target;
+        if ((ev.key === 'Enter' || ev.key === ' ') && t.matches && t.matches('.card[data-edit]')) { ev.preventDefault(); openForm(t.dataset.edit) }
+        if (ev.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && $('#modal').hidden) { ev.preventDefault(); $('#q').focus() }
+      });
+      document.addEventListener('input', function (ev) {
+        var t = ev.target;
+        if (t.id === 'q') { st.q = t.value; renderFeed(); return }
+        if (!draft) return;
+        if (t.dataset.f) {
+          var f = t.dataset.f;
+          if (f === 'rating') { var v = parseFloat(t.value); draft.rating = isFinite(v) ? Math.max(0, Math.min(10, v)) : null; $('#rbar').innerHTML = ratingBar(draft.rating) }
+          else draft[f] = t.value;
+        } else if (t.dataset.m) { draft.meta = draft.meta || {}; draft.meta[t.dataset.m] = t.value }
+      });
+      document.addEventListener('change', async function (ev) {
+        var t = ev.target;
+        if (t.id === 'f-cover' && t.files && t.files[0]) { try { draft.cover = await readCover(t.files[0]); st.err = ''; rerenderForm() } catch (e) { st.err = 'IMMAGINE NON VALIDA.'; rerenderForm() } }
+      });
+      document.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var f = ev.target;
+        if (f.id === 'gf') { var v = parseInt($('#g-val').value, 10); if (!(v > 0)) return; try { await saveGoal(v); closeModal() } catch (e) { } return }
+        if (f.id !== 'f' || !draft) return;
+        var title = (draft.title || '').trim();
+        if (!title) { $('#ferr').textContent = 'INSERISCI UN TITOLO.'; $('#f-title').focus(); return }
+        var c = CATS[draft.cat], meta = {}; c.meta.forEach(function (x) { var v = (draft.meta || {})[x.k]; if (v !== undefined && v !== '') meta[x.k] = x.t === 'number' ? num(v) : v });
+        var e = { id: draft.id, cat: draft.cat, title: title, by: (draft.by || '').trim(), genre: (draft.genre || '').trim(), date: draft.date, rating: draft.rating, notes: (draft.notes || '').trim(), cover: draft.cover || '', meta: meta, createdAt: draft.createdAt || Date.now() };
+        var btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+        try {
+          await saveEntry(e);
+          if (!draft.id && st.view !== 'tutti' && st.view !== e.cat) location.hash = CATS[e.cat].slug;
+          st.year = 'all'; closeModal(); render();
+        } catch (err) {
+          if (btn) btn.disabled = false;
+          $('#ferr').textContent = err && err.code === 'quota_exceeded' ? 'ARCHIVIO PIENO. ELIMINA QUALCHE OPERA O RIMUOVI COPERTINE.' : 'SALVATAGGIO NON RIUSCITO. RIPROVA.';
+        }
+      });
+      function onHash() { var h = location.hash.replace('#', ''); var v = SLUG[h] || 'tutti'; if (v !== st.view) { st.view = v; st.year = 'all'; st.genre = 'all'; } render(); window.scrollTo(0, 0) }
+      window.addEventListener('hashchange', onHash);
+      document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.classList && d.classList.contains('ygrp') && !st.q.trim()) st.openMap[d.dataset.y] = d.open }, true);
+
+      function csvCell(v) { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v }
+      async function exportCsv() {
+        var mk = ['durata', 'modo', 'stagione', 'episodi', 'piattaforma', 'ore', 'perc', 'pagine', 'formato'];
+        var head = ['categoria', 'titolo', 'autore_regia', 'genere', 'data_fine', 'voto', 'note'].concat(mk);
+        var rows = st.entries.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) }).map(function (e) { return [CATS[e.cat].label, e.title, e.by, e.genre, e.date, e.rating == null ? '' : e.rating, e.notes].concat(mk.map(function (k) { return (e.meta || {})[k] })) });
+        var csv = '\uFEFF' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(',') }).join('\n');
+        saveFile('end-that-archivio.csv', csv, 'text/csv');
+      }
+      function saveFile(name, data, type) {
+        try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 1000) } catch (e) { }
+      }
+      function exportJson() {
+        var data = JSON.stringify({ app: 'end-that', v: 1, goal: st.goal, entries: st.entries.map(function (e) { var o = clean(e); o.id = e.id; return o }) }, null, 1);
+        saveFile('end-that-backup-' + today() + '.json', data, 'application/json');
+      }
+      async function importJson(file) {
+        st.msg = 'IMPORTAZIONE IN CORSO...'; renderFoot();
+        try {
+          var j = JSON.parse(await file.text()), a = Array.isArray(j) ? j : j.entries;
+          if (!Array.isArray(a)) throw new Error('fmt');
+          var n = 0;
+          for (var i = 0; i < a.length; i++) {
+            var x = a[i]; if (!x || !String(x.title || '').trim()) continue;
+            var id = x.id && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(x.id) ? x.id : newId();
+            var ent = normalize(id, x); ent.id = id;
+            await saveEntry(ent); n++;
+          }
+          if (!Array.isArray(j) && parseInt(j.goal, 10) > 0) await saveGoal(parseInt(j.goal, 10));
+          st.msg = 'IMPORTATE ' + n + ' OPERE.';
+        } catch (e) { st.msg = 'FILE NON VALIDO O IMPORTAZIONE NON RIUSCITA.' }
+        renderFoot();
+      }
+      document.addEventListener('change', function (ev) { var t = ev.target; if (t.id === 'imp' && t.files && t.files[0]) { var f = t.files[0]; t.value = ''; importJson(f) } });
+
+      /* ---------- boot ---------- */
+      st.mode = LS.get('endthat.v1.mode') === 'grid' ? 'grid' : 'list';
+      st.view = SLUG[location.hash.replace('#', '')] || 'tutti';
+
+      // Mostra splash iniziale mentre Firebase si carica
+      showSplash(true);
+
+      // Funzione che parte dopo che Firebase è pronto
+      function startApp() {
+        var fns = window._fbFns, auth = window._fbAuth;
+        setupAuthUI();
+
+        fns.onAuthStateChanged(auth, function (user) {
+          if (user) {
+            st.uid = user.uid;
+            st.cloud = true;
+            st.loaded = false;
+            showLoginScreen(false);
+            // mostra email utente
+            var ul = $('#user-label'); if (ul) { ul.style.display = ''; ul.textContent = user.email || user.displayName || '' }
+            subscribeFirestore(user.uid);
+            render();
+          } else {
+            // NON loggato → mostra SOLO la schermata di login, nessun accesso
+            st.uid = null; st.cloud = false; st.loaded = false; st.entries = [];
+            showLoginScreen(true);
+          }
+        });
+      }
+
+      // Firebase carica in modo asincrono con ES modules
+      if (window._fbReady) {
+        startApp();
+      } else {
+        window._onFbReady = startApp;
+      }
+
+      // Timeout: se Firebase non risponde dopo 8s, mostra errore nello splash
+      setTimeout(function () {
+        if (!window._fbReady) {
+          var sp = $('#splash-screen');
+          if (sp && !sp.hidden) {
+            sp.innerHTML = '<div class="splash-box"><b style="color:var(--amber)">END<em style="color:var(--amber)">//</em>THAT</b><p style="color:var(--err);font:400 11px/18px var(--mono);text-transform:uppercase;letter-spacing:.06em">CONNESSIONE FALLITA<br>Verifica la connessione internet<br>e ricarica la pagina.</p><button class="btn pri" onclick="location.reload()">RICARICA</button></div>';
+          }
+        }
+      }, 8000);
+    })();
+  </script>
+
+</body>
+
+</html>
