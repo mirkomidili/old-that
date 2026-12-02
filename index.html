@@ -1792,7 +1792,7 @@
     <div class="login-box">
       <div>
         <div class="login-logo"><i class="sq pulse"></i>END<em>//</em>THAT</div>
-        <div class="login-tagline" style="margin-top:6px">Archivio personale · Accesso richiesto</div>
+        <div class="login-tagline" style="margin-top:6px">Archivio personale · Sincronizzazione cloud</div>
       </div>
       <div class="login-tabs">
         <button id="tab-login" class="active" onclick="switchTab('login')">ACCEDI</button>
@@ -1815,6 +1815,9 @@
         </svg>
         Continua con Google
       </button>
+      <button class="btn ghost" id="guest-btn"
+        style="width:100%;justify-content:center;padding:8px;font-size:11px">Continua senza account (solo
+        locale)</button>
     </div>
   </div>
 
@@ -1975,6 +1978,16 @@
         var sp = $('#splash-screen'); if (sp) sp.hidden = true;
       }
 
+      function enterGuestMode() {
+        LS.set('endthat.v1.guest', '1');
+        st.uid = null; st.cloud = false;
+        localLoad(); st.loaded = true;
+        showLoginScreen(false);
+        var ul = $('#user-label'); if (ul) { ul.style.display = 'none'; ul.textContent = ''; }
+        render();
+      }
+      window._enterGuest = enterGuestMode;
+
       function showSplash(show) {
         var sp = $('#splash-screen'); if (sp) sp.hidden = !show;
         if (show) {
@@ -2018,14 +2031,18 @@
           try { await fns.signInWithPopup(auth, window._fbGoogleProvider) }
           catch (e) { $('#auth-err').textContent = 'Login Google non riuscito: ' + e.message }
         });
-        // logout button nell'header
+        $('#guest-btn').addEventListener('click', enterGuestMode);
+        // logout / login button nell'header
         var logoutBtn = document.createElement('button');
         logoutBtn.className = 'btn ghost'; logoutBtn.style.cssText = 'font-size:11px;padding:4px 8px;';
         logoutBtn.innerHTML = svg('i-logout') + '<span style="display:none" id="user-label"></span>';
         logoutBtn.title = 'Esci';
         logoutBtn.addEventListener('click', function () {
-          if (unsubEntries) unsubEntries(); if (unsubGoal) unsubGoal();
-          fns.signOut(auth);
+          LS.set('endthat.v1.guest', '');
+          if (st.cloud) {
+            if (unsubEntries) unsubEntries(); if (unsubGoal) unsubGoal();
+            fns.signOut(auth);
+          }
           st.entries = []; st.loaded = false; st.cloud = false; st.uid = null;
           showLoginScreen(true);
         });
@@ -2183,6 +2200,15 @@
         document.querySelectorAll('#nav a[data-v]').forEach(function (a) { if (a.dataset.v === st.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
         var s = $('#sync'); s.textContent = st.cloud ? 'CLOUD SYNC' : 'LOCALE'; s.className = 'sync' + (st.cloud ? '' : ' local');
         s.title = st.cloud ? 'Dati sincronizzati sul cloud' : 'Dati salvati solo in questo browser';
+        if (window._logoutBtn) {
+          if (st.cloud) {
+            window._logoutBtn.title = 'Esci';
+            window._logoutBtn.innerHTML = svg('i-logout') + '<span style="display:none" id="user-label"></span>';
+          } else {
+            window._logoutBtn.title = 'Accedi per sincronizzare nel cloud';
+            window._logoutBtn.innerHTML = 'ACCEDI';
+          }
+        }
       }
       function render() { renderNav(); renderHead(); renderChips(); renderFeed(); renderFoot() }
 
@@ -2396,16 +2422,18 @@
 
         fns.onAuthStateChanged(auth, function (user) {
           if (user) {
+            LS.set('endthat.v1.guest', '');
             st.uid = user.uid;
             st.cloud = true;
             st.loaded = false;
             showLoginScreen(false);
-            // mostra email utente
-            var ul = $('#user-label'); if (ul) { ul.style.display = ''; ul.textContent = user.email || user.displayName || '' }
             subscribeFirestore(user.uid);
             render();
+            var ul = $('#user-label'); if (ul) { ul.style.display = ''; ul.textContent = user.email || user.displayName || '' }
+          } else if (LS.get('endthat.v1.guest') === '1') {
+            enterGuestMode();
           } else {
-            // NON loggato → mostra SOLO la schermata di login, nessun accesso
+            // NON loggato → mostra la schermata di login (con opzione per entrare senza account)
             st.uid = null; st.cloud = false; st.loaded = false; st.entries = [];
             showLoginScreen(true);
           }
@@ -2419,12 +2447,12 @@
         window._onFbReady = startApp;
       }
 
-      // Timeout: se Firebase non risponde dopo 8s, mostra errore nello splash
+      // Timeout: se Firebase non risponde dopo 8s, offre ricarica o modalità locale
       setTimeout(function () {
         if (!window._fbReady) {
           var sp = $('#splash-screen');
           if (sp && !sp.hidden) {
-            sp.innerHTML = '<div class="splash-box"><b style="color:var(--amber)">END<em style="color:var(--amber)">//</em>THAT</b><p style="color:var(--err);font:400 11px/18px var(--mono);text-transform:uppercase;letter-spacing:.06em">CONNESSIONE FALLITA<br>Verifica la connessione internet<br>e ricarica la pagina.</p><button class="btn pri" onclick="location.reload()">RICARICA</button></div>';
+            sp.innerHTML = '<div class="splash-box"><b style="color:var(--amber)">END<em style="color:var(--amber)">//</em>THAT</b><p style="color:var(--err);font:400 11px/18px var(--mono);text-transform:uppercase;letter-spacing:.06em;text-align:center">CONNESSIONE CLOUD NON DISPONIBILE<br>Puoi ricaricare o entrare in modalità locale.</p><div style="display:flex;gap:10px"><button class="btn pri" onclick="location.reload()">RICARICA</button><button class="btn sec" onclick="window._enterGuest&&window._enterGuest()">ENTRA IN LOCALE</button></div></div>';
           }
         }
       }, 8000);
